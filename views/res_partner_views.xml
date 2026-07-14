@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_partner_form_contact_segment" model="ir.ui.view">
+        <field name="name">res.partner.form.contact.segment</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <!-- Hide the base company_type radio (replaced by x_contact_kind) -->
+            <xpath expr="//field[@name='company_type']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Insert contact type, business type, customer type after company_type -->
+            <xpath expr="//field[@name='company_type']" position="after">
+                <group string="Contact Type">
+                    <field name="x_contact_kind" widget="radio" options="{'horizontal': true}" nolabel="1"/>
+                </group>
+                <group string="Business Type" invisible="x_contact_kind != 'company'">
+                    <field name="x_company_type" widget="radio" options="{'horizontal': true}" nolabel="1"/>
+                </group>
+                <group string="Customer Type" invisible="x_contact_kind != 'individual'">
+                    <field name="x_individual_type" widget="radio" options="{'horizontal': true}" nolabel="1"/>
+                </group>
+            </xpath>
+
+            <!-- Update parent_id attributes -->
+            <xpath expr="//field[@name='parent_id']" position="attributes">
+                <attribute name="placeholder">Parent Company...</attribute>
+                <attribute name="domain">[('is_company', '=', True)]</attribute>
+                <attribute name="context">{'default_is_company': True, 'show_vat': True}</attribute>
+            </xpath>
+
+            <!-- Insert "Business Name" / "Full Name" labels before h1 -->
+            <xpath expr="//sheet//h1" position="before">
+                <div class="o_form_label" invisible="x_contact_kind != 'company'">Business Name</div>
+                <div class="o_form_label" invisible="x_contact_kind != 'individual'">Full Name</div>
+            </xpath>
+
+            <!-- Insert first_name/last_name fields after h1 -->
+            <xpath expr="//sheet//h1" position="after">
+                <group col="2" invisible="x_contact_kind != 'individual'">
+                    <group>
+                        <label for="x_first_name" string="First Name" class="o_form_label"/>
+                        <field id="x_first_name" name="x_first_name" placeholder="e.g. Brandom" nolabel="1"/>
+                    </group>
+                    <group>
+                        <label for="x_last_name" string="Surname" class="o_form_label"/>
+                        <field id="x_last_name" name="x_last_name" placeholder="e.g. Freeman" nolabel="1"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- Update name field placeholders (v19: name fields use invisible attr instead of id) -->
+            <xpath expr="//field[@name='name'][@invisible='is_company']" position="attributes">
+                <attribute name="placeholder">e.g. Brandom Freeman</attribute>
+            </xpath>
+            <xpath expr="//field[@name='name'][@invisible='not is_company']" position="attributes">
+                <attribute name="placeholder">e.g. Lumber Inc</attribute>
+            </xpath>
+
+            <!-- Hide company_name -->
+            <xpath expr="//field[@name='company_name']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide create_company button -->
+            <xpath expr="//button[@name='create_company']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide function for non-individual contacts -->
+            <xpath expr="//field[@name='function']" position="attributes">
+                <attribute name="invisible">x_contact_kind != 'individual'</attribute>
+            </xpath>
+
+            <!-- Hide phone (not used in this module) -->
+            <xpath expr="//field[@name='phone']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Insert personal info and contact settings after the second field group -->
+            <xpath expr="//group/group[2]" position="after">
+                <group col="2">
+                    <group string="Personal Information" invisible="x_contact_kind != 'individual'">
+                        <field name="x_birthday_day" placeholder="Day"/>
+                        <field name="x_birthday_month" placeholder="Month"/>
+                    </group>
+                    <group string="Contact Settings">
+                        <field name="user_id" string="Sales Person" widget="many2one_avatar_user" domain="[('share', '=', False)]" required="1"/>
+                        <field name="x_sub_salesperson_id" string="Sub Sales Person" widget="many2one_avatar_user" domain="[('share', '=', False)]"/>
+                        <field name="industry_id" options="{'no_create': True}" invisible="x_contact_kind != 'company'"/>
+                        <field name="x_lead_source" placeholder="Lead Source"/>
+                        <field name="x_marketplace" string="Source"/>
+                    </group>
+                </group>
+            </xpath>
+
+            <!-- Hide category_id (not used in this module) -->
+            <xpath expr="//field[@name='category_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <!-- Hide user_id and industry_id in Sales &amp; Purchase tab (moved to Contact Settings) -->
+            <xpath expr="//page[@name='sales_purchases']//field[@name='user_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+
+            <xpath expr="//page[@name='sales_purchases']//field[@name='industry_id']" position="attributes">
+                <attribute name="invisible">1</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
